@@ -1,0 +1,312 @@
+kod_karty = """import matplotlib.pyplot as plt
+from matplotlib.patches import Circle, Ellipse, FancyBboxPatch, Polygon
+import numpy as np
+
+def rysuj_gwiazdy(ax, liczba=35):
+    \"\"\"Rysuje gwiazdy na nocnym niebie za pomocą pętli.\"\"\"
+    rng = np.random.default_rng(42)
+    xs = rng.uniform(-10, 10, liczba)
+    ys = rng.uniform(1.5, 9.5, liczba)
+    rozmiary = rng.uniform(12, 65, liczba)
+    przezroczystosc = rng.uniform(0.4, 1.0, liczba)
+
+    for x, y, s, a in zip(xs, ys, rozmiary, przezroczystosc):
+        ax.scatter(
+            x, y, s=s, color="#FFF9D6", marker="*", alpha=a, zorder=1
+        )
+
+def rysuj_platki_sniegu(ax, liczba=70):
+    \"\"\"Rysuje płatki śniegu na całym kadrze za pomocą pętli.\"\"\"
+    rng = np.random.default_rng(101)
+    xs = rng.uniform(-10, 10, liczba)
+    ys = rng.uniform(-5.5, 9.5, liczba)
+    promienie = rng.uniform(0.05, 0.14, liczba)
+
+    for x, y, r in zip(xs, ys, promienie):
+        platek = Circle(
+            (x, y),
+            radius=r,
+            facecolor="white",
+            edgecolor="none",
+            alpha=0.85,
+            zorder=8,
+        )
+        ax.add_patch(platek)
+
+def rysuj_sanie_z_reniferami(ax):
+    \"\"\"Rysuje w tle sanie oraz zaprzęg reniferów przy użyciu pętli.\"\"\"
+    ax.plot([-8.6, -5.8], [-1.2, -1.2], color="#D97706", lw=2.2, zorder=3)
+    ax.plot([-5.8, -5.3], [-1.2, -0.8], color="#D97706", lw=2.2, zorder=3)
+
+    kadlub_sani = Polygon(
+        [[-8.3, -1.05], [-6.0, -1.05], [-5.7, -0.2], [-8.5, -0.35]],
+        closed=True,
+        facecolor="#B91C1C",
+        edgecolor="#7F1D1D",
+        lw=1.2,
+        zorder=4,
+    )
+    ax.add_patch(kadlub_sani)
+
+    pozycje_x = [-4.0, -2.5, -1.0]
+    for i, rx in enumerate(pozycje_x):
+        ry = -0.75 + i * 0.05
+        tulow = Ellipse(
+            (rx, ry),
+            width=0.65,
+            height=0.32,
+            facecolor="#7C4A2D",
+            edgecolor="#4A2B18",
+            lw=0.8,
+            zorder=3,
+        )
+        glowa_mala = Circle(
+            (rx + 0.35, ry + 0.22),
+            radius=0.14,
+            facecolor="#7C4A2D",
+            edgecolor="#4A2B18",
+            lw=0.8,
+            zorder=4,
+        )
+        nos_maly = Circle(
+            (rx + 0.48, ry + 0.22),
+            radius=0.05,
+            facecolor="#EF4444",
+            edgecolor="none",
+            zorder=5,
+        )
+        for dx in [-0.2, -0.08, 0.1, 0.2]:
+            ax.plot(
+                [rx + dx, rx + dx + 0.04],
+                [ry - 0.12, ry - 0.36],
+                color="#4A2B18",
+                lw=1.1,
+                zorder=2,
+            )
+        ax.add_patch(tulow)
+        ax.add_patch(glowa_mala)
+        ax.add_patch(nos_maly)
+
+    ax.plot(
+        [-5.8, -4.0, -2.5, -1.0],
+        [-0.55, -0.62, -0.57, -0.52],
+        color="#FDE68A",
+        lw=0.9,
+        ls="--",
+        alpha=0.8,
+        zorder=3,
+    )
+
+def rysuj_rogi(ax):
+    \"\"\"Rysuje lewe i prawe rogi renifera oraz ich odgałęzienia w pętli.\"\"\"
+    rogi_konfiguracja = [
+        {
+            "pien": [(-1.35, 2.3), (-1.85, 3.3), (-2.35, 4.1)],
+            "odgalezienia": [
+                ((-1.65, 2.9), (-2.35, 3.15)),
+                ((-1.95, 3.45), (-2.55, 3.85)),
+                ((-2.15, 3.78), (-1.95, 4.45)),
+            ],
+        },
+        {
+            "pien": [(1.35, 2.3), (1.85, 3.3), (2.35, 4.1)],
+            "odgalezienia": [
+                ((1.65, 2.9), (2.35, 3.15)),
+                ((1.95, 3.45), (2.55, 3.85)),
+                ((2.15, 3.78), (1.95, 4.45)),
+            ],
+        },
+    ]
+
+    for rog in rogi_konfiguracja:
+        px = [p[0] for p in rog["pien"]]
+        py = [p[1] for p in rog["pien"]]
+        ax.plot(
+            px,
+            py,
+            color="#5C3A21",
+            lw=9,
+            solid_capstyle="round",
+            zorder=4,
+        )
+
+        for start, koniec in rog["odgalezienia"]:
+            ax.plot(
+                [start[0], koniec[0]],
+                [start[1], koniec[1]],
+                color="#5C3A21",
+                lw=6.5,
+                solid_capstyle="round",
+                zorder=4,
+            )
+
+def rysuj_renifera_glownego(ax):
+    \"\"\"Rysuje głównego renifera w czapce Mikołaja z figur geometrycznych.\"\"\"
+    lewe_ucho = Ellipse(
+        (-2.55, 1.35),
+        width=1.35,
+        height=0.55,
+        angle=22,
+        facecolor="#7C4A2D",
+        edgecolor="#4A2B18",
+        lw=2,
+        zorder=4,
+    )
+    prawe_ucho = Ellipse(
+        (2.55, 1.35),
+        width=1.35,
+        height=0.55,
+        angle=-22,
+        facecolor="#7C4A2D",
+        edgecolor="#4A2B18",
+        lw=2,
+        zorder=4,
+    )
+    ax.add_patch(lewe_ucho)
+    ax.add_patch(prawe_ucho)
+
+    rysuj_rogi(ax)
+
+    glowa = Ellipse(
+        (0.0, 0.55),
+        width=4.3,
+        height=3.6,
+        facecolor="#8D5534",
+        edgecolor="#4A2B18",
+        lw=2.2,
+        zorder=5,
+    )
+    ax.add_patch(glowa)
+
+    pyszczek = Ellipse(
+        (0.0, -0.35),
+        width=2.5,
+        height=1.75,
+        facecolor="#D7A87E",
+        edgecolor="#8D5534",
+        lw=1.5,
+        zorder=6,
+    )
+    ax.add_patch(pyszczek)
+
+    x_usmiech = np.linspace(-0.55, 0.55, 30)
+    y_usmiech = -0.85 + 0.35 * (x_usmiech / 0.55) ** 2
+    ax.plot(
+        x_usmiech,
+        y_usmiech,
+        color="#4A2B18",
+        lw=2.2,
+        solid_capstyle="round",
+        zorder=7,
+    )
+
+    for ox in [-0.85, 0.85]:
+        oko = Circle(
+            (ox, 0.85),
+            radius=0.34,
+            facecolor="#1F1610",
+            edgecolor="none",
+            zorder=7,
+        )
+        blysk = Circle(
+            (ox + 0.1, 0.96),
+            radius=0.11,
+            facecolor="white",
+            edgecolor="none",
+            zorder=8,
+        )
+        ax.add_patch(oko)
+        ax.add_patch(blysk)
+
+    nos = Circle(
+        (0.0, -0.15),
+        radius=0.46,
+        facecolor="#DC2626",
+        edgecolor="#7F1D1D",
+        lw=1.8,
+        zorder=8,
+    )
+    polysk_nosa = Circle(
+        (-0.14, -0.02),
+        radius=0.13,
+        facecolor="#FCA5A5",
+        edgecolor="none",
+        alpha=0.85,
+        zorder=9,
+    )
+    ax.add_patch(nos)
+    ax.add_patch(polysk_nosa)
+
+    czapka_stozek = Polygon(
+        [[-1.85, 1.95], [1.85, 1.95], [2.45, 4.35]],
+        closed=True,
+        facecolor="#DC2626",
+        edgecolor="#7F1D1D",
+        lw=2,
+        zorder=6,
+    )
+    futro_czapki = FancyBboxPatch(
+        (-2.05, 1.65),
+        width=4.1,
+        height=0.55,
+        boxstyle="round,pad=0.08,rounding_size=0.25",
+        facecolor="#F8FAFC",
+        edgecolor="#CBD5E1",
+        lw=1.8,
+        zorder=7,
+    )
+    pompon = Circle(
+        (2.55, 4.45),
+        radius=0.45,
+        facecolor="#F8FAFC",
+        edgecolor="#CBD5E1",
+        lw=1.8,
+        zorder=7,
+    )
+    ax.add_patch(czapka_stozek)
+    ax.add_patch(futro_czapki)
+    ax.add_patch(pompon)
+
+def main():
+    fig, ax = plt.subplots(figsize=(10, 7), dpi=120)
+    ax.set_xlim(-10, 10)
+    ax.set_ylim(-5.5, 9.5)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    ax.set_facecolor("#0B1736")
+    fig.patch.set_facecolor("#0B1736")
+
+    zaspa = Ellipse(
+        (0.0, -5.8),
+        width=26.0,
+        height=5.2,
+        facecolor="#E2E8F0",
+        edgecolor="#CBD5E1",
+        lw=1.5,
+        zorder=2,
+    )
+    ax.add_patch(zaspa)
+
+    rysuj_gwiazdy(ax, liczba=35)
+    rysuj_sanie_z_reniferami(ax)
+    rysuj_renifera_glownego(ax)
+    rysuj_platki_sniegu(ax, liczba=75)
+
+    plt.title(
+        \"Wesołych Świąt!\",
+        color="#F8FAFC",
+        fontsize=18,
+        fontweight="bold",
+        pad=12,
+    )
+    plt.tight_layout()
+    plt.show()
+
+if __name__ == \"__main__\":
+    main()
+"""
+
+# Przykład użycia / weryfikacji stringa:
+print("Długość kodu w znakach:", len(kod_karty))
+# exec(kod_karty) # Odkomentuj, aby uruchomić kod ze zmiennej tekstowej
